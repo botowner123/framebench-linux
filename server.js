@@ -117,7 +117,7 @@ app.post("/v1/command", async (req, res) => {
     return sendError(res, 400, "Command is too long or contains an invalid character.");
   }
 
-  const requestedCwd = typeof req.body.cwd === "string" ? req.body.cwd : "/";
+  const requestedCwd = typeof req.body.cwd === "string" ? req.body.cwd : ".";
   if (requestedCwd.startsWith("/") || requestedCwd.includes("\0")) {
     return sendError(res, 400, "cwd must be a relative path inside your workspace.");
   }
@@ -127,9 +127,9 @@ app.post("/v1/command", async (req, res) => {
     return sendError(res, 400, "Working directory must stay inside your workspace.");
   }
 
+  const startedAt = Date.now();
   try {
     await fs.mkdir(cwd, { recursive: true });
-    const startedAt = Date.now();
 
     const shellCommand = [
       "ulimit -t 15",
@@ -188,7 +188,7 @@ app.post("/v1/command", async (req, res) => {
       exitCode: Number.isInteger(error.code) ? error.code : 1,
       cwd: "/" + path.relative(session.workspace, cwd),
       timedOut,
-      durationMs: 0
+      durationMs: Date.now() - startedAt
     });
   }
 });
