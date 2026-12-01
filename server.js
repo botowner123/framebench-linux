@@ -14,6 +14,16 @@ const WORKSPACE_ROOT = process.env.WORKSPACE_ROOT || "/workspaces";
 const sessions = new Map();
 
 app.disable("x-powered-by");
+app.set("trust proxy", 1);
+app.use((req, res, next) => {
+  // Frame Bench is distributed as a local HTML file, whose browser origin is "null".
+  // This API uses bearer tokens rather than cookies, so wildcard CORS is appropriate.
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type");
+  if (req.method === "OPTIONS") return res.sendStatus(204);
+  next();
+});
 app.use(helmet());
 app.use(express.json({ limit: "16kb" }));
 
